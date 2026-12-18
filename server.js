@@ -1,15 +1,49 @@
-const {
-refreshJellyfinLibrary
-} = require("./jellyfin");
+const useColors = Boolean(process.stdout.isTTY) && !process.env.NO_COLOR;
+const colors = {
+  cyan: "\u001b[36m",
+  green: "\u001b[32m",
+  red: "\u001b[31m",
+  dim: "\u001b[2m",
+  reset: "\u001b[0m",
+};
 
-async function main() {
-  const media = await refreshJellyfinLibrary();
-  console.log("Jellyfin library refresh started");
-
-  console.log("\nScan completed");
-
-  console.log(JSON.stringify(media, null, 2));
-  process.exit(0)
+function colorize(color, value) {
+  return useColors ? `${colors[color]}${value}${colors.reset}` : value;
 }
 
-main().catch(console.error);
+function log(icon, label, message, color = "dim") {
+  const timestamp = new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
+  }).format(new Date());
+  console.log(
+    `${colorize("dim", `${timestamp} IST`)}  ${colorize(color, icon)}  ${colorize(color, label.padEnd(8))} ${message}`
+  );
+}
+
+async function main() {
+  const startedAt = Date.now();
+  log("✦", "Jellyfin", "Starting library refresh", "cyan");
+  log("›", "Request", "POST /Library/Refresh");
+
+  const { refreshJellyfinLibrary } = require("./jellyfin");
+  const status = await refreshJellyfinLibrary();
+  const duration = ((Date.now() - startedAt) / 1000).toFixed(2);
+  log("✓", "Complete", `Library refresh accepted (HTTP ${status}) · ${duration}s`, "green");
+}
+
+main().catch((error) => {
+  const status = error.response?.status;
+  const reason = status
+    ? `Jellyfin returned HTTP ${status}${error.response.statusText ? ` ${error.response.statusText}` : ""}`
+    : error.message || "An unexpected error occurred";
+
+  log("✕", "Failed", reason, "red");
+  process.exitCode = 1;
+});

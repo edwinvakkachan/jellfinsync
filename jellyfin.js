@@ -27,11 +27,8 @@ const jellyfin = axios.create({
 
 
 async function refreshJellyfinLibrary() {
-  const response = await jellyfin.post(
-    "/Library/Refresh"
-  );
-console.log(response.status)
-  return response.status === 204;
+  const response = await jellyfin.post("/Library/Refresh");
+  return response.status;
 }
 
 module.exports = {
