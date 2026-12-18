@@ -15,7 +15,7 @@ if (!JELLYFIN_URL || !JELLYFIN_API_KEY) {
 const jellyfin = axios.create({
   baseURL: JELLYFIN_URL.replace(/\/$/, ""),
   headers: {
-    "X-Emby-Token": JELLYFIN_API_KEY,
+    Authorization: `MediaBrowser Token="${JELLYFIN_API_KEY}"`,
   },
 });
 
