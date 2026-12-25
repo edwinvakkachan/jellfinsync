@@ -19,16 +19,29 @@ const jellyfin = axios.create({
   },
 });
 
-/**
- * Scan Jellyfin libraries and return all media items.
- *
- * @returns {Promise<Array>}
- */
-
-
 async function refreshJellyfinLibrary() {
-  const response = await jellyfin.post("/Library/Refresh");
-  return response.status;
+  const { data: libraries } = await jellyfin.get("/Library/VirtualFolders");
+  const refreshOptions = {
+    Recursive: true,
+    MetadataRefreshMode: "FullRefresh",
+    ImageRefreshMode: "FullRefresh",
+    ReplaceAllMetadata: false,
+    ReplaceAllImages: false,
+    RegenerateTrickplay: false,
+  };
+
+  const results = await Promise.all(
+    libraries.map(async (library) => {
+      const response = await jellyfin.post(
+        `/Items/${encodeURIComponent(library.ItemId)}/Refresh`,
+        null,
+        { params: refreshOptions }
+      );
+      return { name: library.Name, status: response.status };
+    })
+  );
+
+  return results;
 }
 
 module.exports = {

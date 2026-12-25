@@ -30,12 +30,15 @@ function log(icon, label, message, color = "dim") {
 async function main() {
   const startedAt = Date.now();
   log("✦", "Jellyfin", "Starting library refresh", "cyan");
-  log("›", "Request", "POST /Library/Refresh");
+  log("›", "Request", "Refresh libraries recursively (missing metadata)");
 
   const { refreshJellyfinLibrary } = require("./jellyfin");
-  const status = await refreshJellyfinLibrary();
+  const results = await refreshJellyfinLibrary();
   const duration = ((Date.now() - startedAt) / 1000).toFixed(2);
-  log("✓", "Complete", `Library refresh accepted (HTTP ${status}) · ${duration}s`, "green");
+  log("✓", "Complete", `Refresh queued for ${results.length} libraries · ${duration}s`, "green");
+  for (const result of results) {
+    log("·", "Library", `${result.name} (HTTP ${result.status})`);
+  }
 }
 
 main().catch((error) => {

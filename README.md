@@ -26,7 +26,7 @@ npm install
 npm start
 ```
 
-The service sends `POST /Library/Refresh` to the configured Jellyfin server. Logs show the request, result, HTTP status, and elapsed time. Timestamps use India Standard Time (`Asia/Kolkata`, UTC+05:30).
+The service lists the configured Jellyfin libraries and queues a recursive refresh for each library. It uses `FullRefresh` metadata and image modes with replacement disabled, so Jellyfin searches for missing metadata and images without replacing existing ones. Trickplay regeneration is disabled. Logs show each library's result and elapsed time. Timestamps use India Standard Time (`Asia/Kolkata`, UTC+05:30).
 
 ## Run with Docker Compose
 
